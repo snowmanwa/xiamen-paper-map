@@ -8,7 +8,7 @@ permissions:
 jobs:
   screenshots:
     if: github.repository == 'snowmanwa/xiamen-paper-map'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - name: Install isolated screenshot renderer, not a project dependency
@@ -39,7 +39,7 @@ jobs:
               await page.waitForFunction(()=>{
                 const s=document.querySelector('#start'),m=document.querySelector('#map'),mode=document.querySelector('#mode');
                 return m&&mode&&(!s||s.hidden||getComputedStyle(s).display==='none')&&document.title.includes('厦门纸艺地图')
-              },{timeout:60000});
+              },null,{timeout:60000});
               await page.waitForTimeout(1400);
             }
             async function snap(page,name,scope){
@@ -62,7 +62,7 @@ jobs:
               await page.mouse.move(1425,100);
               await snap(page,'day.jpg','Desktop day view, real live page');
               await page.locator('#mode').click();
-              await page.waitForFunction(()=>location.hash.includes('mode=night')&&document.body.classList.contains('dark'),{timeout:30000});
+              await page.waitForFunction(()=>location.hash.includes('mode=night')&&document.body.classList.contains('dark'),null,{timeout:30000});
               await page.mouse.move(1425,100);
               await page.waitForTimeout(1200);
               await snap(page,'night.jpg','Desktop night view, real mode toggle');
@@ -75,10 +75,12 @@ jobs:
               await ready(m);
               await snap(m,'mobile.jpg','390 x 844 responsive mobile viewport, dpr=1');
               // A real additional detail view, useful if evaluating a different README crop.
-              await m.goto(url+'#poi=11&mode=day',{waitUntil:'domcontentloaded',timeout:60000});
-              await ready(m);
-              await m.waitForFunction(()=>{const panel=document.querySelector('aside');return panel&&!panel.hidden&&getComputedStyle(panel).display!=='none'},{timeout:30000});
-              await snap(m,'mobile-detail.jpg','390 x 844 responsive route detail');
+              try{
+                await m.goto(url+'#poi=11&mode=day',{waitUntil:'domcontentloaded',timeout:60000});
+                await ready(m);
+                await m.waitForFunction(()=>{const panel=document.querySelector('aside');return panel&&!panel.hidden&&getComputedStyle(panel).display!=='none'},null,{timeout:10000});
+                await snap(m,'mobile-detail.jpg','390 x 844 responsive route detail');
+              }catch(e){console.log('Optional mobile detail not captured:',e.message)}
               await mobile.close();
               await fs.writeFile(path.join(out,'capture.json'),JSON.stringify(evidence,null,2));
               console.log(JSON.stringify(evidence,null,2));
