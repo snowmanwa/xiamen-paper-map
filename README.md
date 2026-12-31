@@ -4,7 +4,9 @@
 
 **[打开在线地图 →](https://snowmanwa.github.io/xiamen-paper-map/)**　｜　[鼓浪屿夜景](https://snowmanwa.github.io/xiamen-paper-map/#poi=01&mode=night&view=island)　｜　[山海健康步道](https://snowmanwa.github.io/xiamen-paper-map/#poi=11&mode=day)
 
-![厦门纸艺地图桌面日景，六区地标与海陆纸艺场景](docs/images/day.jpg)
+| 全市 · 日景 | 全市 · 夜景 |
+|:---:|:---:|
+| [![厦门六区纸艺地图全市日景](docs/images/city-day.png)](docs/images/city-day.png) | [![厦门六区纸艺地图全市夜景](docs/images/city-night.png)](docs/images/city-night.png) |
 
 ## 在地图里发现厦门
 
@@ -16,15 +18,29 @@
 
 ## 实际页面预览
 
-**夜景 · 海湾与灯火**
+### 厦门岛 · 山海健康步道
 
-![切换夜景后的纸艺地图](docs/images/night.jpg)
+| 日景 | 夜景 |
+|:---:|:---:|
+| [![厦门岛山海健康步道日景](docs/images/xiamen-island-trail-day.png)](docs/images/xiamen-island-trail-day.png) | [![厦门岛山海健康步道夜景](docs/images/xiamen-island-trail-night.png)](docs/images/xiamen-island-trail-night.png) |
 
-**移动端 · 随手漫游**
+### 鼓浪屿 · 岛上漫游
 
-<p align="center"><img src="docs/images/mobile.jpg" width="360" alt="真实移动端视口下的厦门纸艺地图"></p>
+| 日景 | 夜景 |
+|:---:|:---:|
+| [![鼓浪屿岛上24处子景点日景](docs/images/gulangyu-day.png)](docs/images/gulangyu-day.png) | [![鼓浪屿岛上24处子景点夜景](docs/images/gulangyu-night.png)](docs/images/gulangyu-night.png) |
 
-以上均为已上线页面的实际浏览器截图（日夜景 1440×900，移动端模拟视口 390×844）。
+### 景点手册 · 详情视图
+
+| 风琴博物馆 · 日景 | 鼓浪屿 · 夜景详情 |
+|:---:|:---:|
+| [![风琴博物馆景点手册日景](docs/images/organ-museum-detail-day.png)](docs/images/organ-museum-detail-day.png) | [![鼓浪屿夜景景点详情](docs/images/gulangyu-detail-night.png)](docs/images/gulangyu-detail-night.png) |
+
+### 移动端 · 随手漫游
+
+<p align="center"><a href="docs/images/mobile.jpg"><img src="docs/images/mobile.jpg" width="360" alt="390×844 手机视口下的厦门纸艺地图"></a></p>
+
+桌面八张为项目实际页面的原始 PNG 截图（宽 2,048 像素，点击可打开原图），移动端为实际浏览器的 390×844 模拟手机视口截图。
 
 ## 怎么玩
 
