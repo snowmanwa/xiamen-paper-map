@@ -1,0 +1,60 @@
+name: README screenshot (isolated day capture)
+on:
+  push:
+    branches: [docs/readme-capture-day]
+    paths: [.github/workflows/readme-day-capture.yml]
+permissions:
+  contents: write
+jobs:
+  screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install screenshot tooling
+        run: |
+          mkdir -p /tmp/map-capture
+          npm install --prefix /tmp/map-capture playwright@1.57.0 --no-fund --no-audit --no-save
+          echo "NODE_PATH=/tmp/map-capture/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; fi
+      - name: Capture real day page
+        run: |
+          node <<'JS'
+          const {chromium}=require('playwright'); const fs=require('node:fs'); const crypto=require('node:crypto');
+          (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--no-sandbox']});
+          const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1,locale:'zh-CN'});
+          const errors=[]; page.on('pageerror',e=>errors.push(String(e)));
+          const response=await page.goto('https://snowmanwa.github.io/xiamen-paper-map/',{waitUntil:'networkidle',timeout:60000});
+          if (!response?.ok()) throw Error('HTTP '+response?.status());
+          await page.locator('#mode').waitFor({state:'visible'});
+          await page.locator('#map').waitFor({state:'visible'});
+          await page.waitForFunction(()=>document.fonts.status==='loaded'&&Array.from(document.images).every(e=>e.complete&&e.naturalWidth>0),{},{timeout:30000});
+          await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#map')).opacity)>0.95);
+          const meta=await page.evaluate(()=>({title:document.title,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,mapOpacity:getComputedStyle(document.getElementById('map')).opacity,day:document.getElementById('mode').getAttribute('aria-label'),doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight]}));
+          if (errors.length) throw Error(errors.join('\n'));
+          if (meta.day && !meta.day.includes('夜景')) throw Error('Not day mode: '+meta.day);
+          const path='docs/images/day.jpg'; fs.mkdirSync('docs/images',{recursive:true});
+          const data=await page.screenshot({path,type:'jpeg',quality:90,animations:'disabled',fullPage:false,caret:'hide'});
+          meta.sha256=crypto.createHash('sha256').update(data).digest('hex'); meta.bytes=data.length; meta.url=page.url(); meta.path=path; meta.errors=errors; fs.writeFileSync('docs/images/day.capture.json',JSON.stringify(meta,null,2)+'\n'); console.log(meta);
+          await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiamen-day-1440x900
+          path: |
+            docs/images/day.jpg
+            docs/images/day.capture.json
+      - name: Commit only capture to isolated branch
+        run: |
+          test "$GITHUB_REF_NAME" = docs/readme-capture-day
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/images/day.jpg docs/images/day.capture.json
+          git commit -m 'Capture actual deployed desktop day screenshot'
+          git push origin HEAD:refs/heads/docs/readme-capture-day
