@@ -15,6 +15,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fc-cache -f
+          echo "CJK font families:"
+          fc-list :lang=zh-cn family | sort -u
+          echo "Chinese sans-serif fallback:"
+          fc-match "sans-serif:lang=zh-cn" | tee "$RUNNER_TEMP/chinese-font.txt"
+          grep -qi "Noto.*CJK" "$RUNNER_TEMP/chinese-font.txt"
           mkdir -p "$RUNNER_TEMP/readme-capture"
           cd "$RUNNER_TEMP/readme-capture"
           npm install --no-save --ignore-scripts playwright@1.51.1
@@ -40,6 +48,7 @@ jobs:
                 const s=document.querySelector('#start'),m=document.querySelector('#map'),mode=document.querySelector('#mode');
                 return m&&mode&&(!s||s.hidden||getComputedStyle(s).display==='none')&&document.title.includes('厦门纸艺地图')
               },null,{timeout:60000});
+              await page.evaluate(async()=>{await document.fonts.ready});
               await page.waitForTimeout(1400);
             }
             async function snap(page,name,scope){
@@ -74,13 +83,6 @@ jobs:
               if(!r||!r.ok())throw Error('Live mobile demo unavailable');
               await ready(m);
               await snap(m,'mobile.jpg','390 x 844 responsive mobile viewport, dpr=1');
-              // A real additional detail view, useful if evaluating a different README crop.
-              try{
-                await m.goto(url+'#poi=11&mode=day',{waitUntil:'domcontentloaded',timeout:60000});
-                await ready(m);
-                await m.waitForFunction(()=>{const panel=document.querySelector('aside');return panel&&!panel.hidden&&getComputedStyle(panel).display!=='none'},null,{timeout:10000});
-                await snap(m,'mobile-detail.jpg','390 x 844 responsive route detail');
-              }catch(e){console.log('Optional mobile detail not captured:',e.message)}
               await mobile.close();
               await fs.writeFile(path.join(out,'capture.json'),JSON.stringify(evidence,null,2));
               console.log(JSON.stringify(evidence,null,2));
