@@ -1,1 +1,64 @@
-# xiamen-paper-map
+# 厦门纸艺地图 · 六区漫游
+
+把厦门的海岸、山林、骑楼、岛屿和街巷折进一张立体纸艺地图。像翻开一本城市立体绘本，从熟悉的地标一路逛到岛外。
+
+**[打开在线地图 →](https://snowmanwa.github.io/xiamen-paper-map/)**　｜　[鼓浪屿夜景](https://snowmanwa.github.io/xiamen-paper-map/#poi=01&mode=night&view=island)　｜　[山海健康步道](https://snowmanwa.github.io/xiamen-paper-map/#poi=11&mode=day)
+
+![厦门纸艺地图桌面日景，六区地标与海陆纸艺场景](docs/images/day.jpg)
+
+## 在地图里发现厦门
+
+- **六区漫游**：思明、湖里、集美、海沧、同安、翔安。涵盖 41 处主景点与线路，鼓浪屿可展开岛上 24 处子景点。
+- **双重城市氛围**：日景与夜景一键切换，支持「清爽」与「全览」两种地标密度。
+- **随手探索**：点选地标或分区，拖动、缩放地图；通过景点列表搜索区名、景点或游玩主题，按岛内、岛外、线路、新增、实景等筛选。
+- **景点手册**：查看建议游玩时长、亮点、交通、开放与预约参考、资料来源；部分景点还可切换实景照片。
+- **山海健康步道**：从邮轮中心经五缘湾到天泉步道广场，可查看全程或分段示意，发现沿途的城市风景。
+
+## 实际页面预览
+
+**夜景 · 海湾与灯火**
+
+![切换夜景后的纸艺地图](docs/images/night.jpg)
+
+**移动端 · 随手漫游**
+
+<p align="center"><img src="docs/images/mobile.jpg" width="360" alt="真实移动端视口下的厦门纸艺地图"></p>
+
+以上均为已上线页面的实际浏览器截图（日夜景 1440×900，移动端模拟视口 390×844）。
+
+## 怎么玩
+
+| 操作 | 桌面端 | 手机端 |
+|---|---|---|
+| 移动地图 | 鼠标拖拽 | 单指拖拽 |
+| 缩放 | 鼠标滚轮或 (+)／(-) 按钮 | 双指捏合或缩放按钮 |
+| 查看详情 | 点击地标或列表 | 点击地标或列表 |
+| 回到全图、切换日夜 | 界面按钮 | 界面按钮 |
+
+键盘快捷键：`N` 切换日夜，`R`／`0` 返回全图，`Esc` 返回或关闭详情，`←`／`→` 在详情间切换。可直接复制地址栏链接分享当前景点与日夜视图。
+
+## 技术与本地运行
+
+使用 HTML、CSS、原生 JavaScript，结合内嵌 Three.js / WebGL2 与纸艺渲染，提供无法使用 WebGL 时的预览降级方案。移动端适配窄屏和短横屏；无需 npm 安装即可运行当前静态网页。
+
+```bash
+git clone https://github.com/snowmanwa/xiamen-paper-map.git
+cd xiamen-paper-map
+python -m http.server 8000
+```
+
+浏览器打开 [http://localhost:8000](http://localhost:8000)，如系统使用 Python 3 命令，可将最后一行改为 `python3 -m http.server 8000`。请保持 `index.html` 和 `assets/` 的相对位置完整。
+
+## 资料与致谢
+
+地图资料参考 [OpenStreetMap](https://www.openstreetmap.org/copyright)、[OpenFreeMap](https://openfreemap.org/) 和 [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)，开放街图相关数据许可见 [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)；渲染使用 [Three.js](https://threejs.org/) 与 [Papercraft](https://github.com/xikhar/papercraft)（xikhar）。图片及景点的具体来源、摄影署名和许可信息见页面详情。页面署名：桂花酒。
+
+这是一张为了城市探索而设计的纸艺旅行示意图，**不按比例绘制，不作为导航地图或实时票务、开放信息**。出行前请以景区官方公告和实际导航为准。
+
+欢迎通过 [Issues](https://github.com/snowmanwa/xiamen-paper-map/issues) 提交景点纠错和体验建议。
+
+---
+
+### English
+
+**Xiamen Paper Map** is an interactive paper-inspired city guide featuring day/night views, six districts, 41 main attractions and routes, and 24 additional places within the Gulangyu island view. [Explore the map](https://snowmanwa.github.io/xiamen-paper-map/) on desktop or mobile. It is a stylised travel illustration, not a navigation map.
