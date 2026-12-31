@@ -36,11 +36,19 @@
 |:---:|:---:|
 | [![风琴博物馆景点手册日景](docs/images/organ-museum-detail-day.png)](docs/images/organ-museum-detail-day.png) | [![鼓浪屿夜景景点详情](docs/images/gulangyu-detail-night.png)](docs/images/gulangyu-detail-night.png) |
 
-### 移动端 · 随手漫游
+桌面八张为项目实际页面的原始 PNG 截图（宽 2,048 像素，点击可打开原图）。
 
-<p align="center"><a href="docs/images/mobile.jpg"><img src="docs/images/mobile.jpg" width="360" alt="390×844 手机视口下的厦门纸艺地图"></a></p>
+### 移动端竖版宣传图
 
-桌面八张为项目实际页面的原始 PNG 截图（宽 2,048 像素，点击可打开原图），移动端为实际浏览器的 390×844 模拟手机视口截图。
+| 01 · 纸艺童话 | 02 · 昼夜之间 | 03 · 鼓浪屿 |
+|:---:|:---:|:---:|
+| [![把厦门拆成一场童话](docs/images/social/cover.jpg)](docs/images/social/cover.jpg) | [![厦门纸艺地图昼夜对比](docs/images/social/day-night.jpg)](docs/images/social/day-night.jpg) | [![鼓浪屿岛上地标](docs/images/social/gulangyu.jpg)](docs/images/social/gulangyu.jpg) |
+| **04 · 山海健康步道** | **05 · 岛外四景** | **06 · 六区漫游** |
+| [![山海健康步道](docs/images/social/mountain-sea-trail.jpg)](docs/images/social/mountain-sea-trail.jpg) | [![岛外四处风景](docs/images/social/off-island.jpg)](docs/images/social/off-island.jpg) | [![厦门六区漫游](docs/images/social/six-districts.jpg)](docs/images/social/six-districts.jpg) |
+
+**[查看六张宣传图整套总览 →](docs/images/social/contact-sheet.jpg)**
+
+以上为项目早期制作的 1440×1920 竖版宣传图，并非手机界面截图；总览为 1488×1316。海报保留早期版本的 35 处主景点及鼓浪屿 6 处地标展示，当前在线地图已扩展至 41 处主景点与线路、鼓浪屿 24 处岛上子景点。
 
 ## 怎么玩
 
