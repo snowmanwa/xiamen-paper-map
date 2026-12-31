@@ -1,0 +1,116 @@
+name: Capture real XiaMen paper map README previews
+on:
+  push:
+    branches: ['qa/readme-live-previews']
+    paths: ['.github/workflows/readme-live-previews.yml']
+permissions:
+  contents: write
+jobs:
+  screenshots:
+    if: github.repository == 'snowmanwa/xiamen-paper-map'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Install isolated screenshot renderer, not a project dependency
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/readme-capture"
+          cd "$RUNNER_TEMP/readme-capture"
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install chromium
+      - name: Capture published paper map day, night and responsive mobile view
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/readme-capture"
+          mkdir -p "$GITHUB_WORKSPACE/previews"
+          cat > capture.cjs <<'JS'
+          const { chromium }=require('playwright');
+          const fs=require('node:fs/promises');
+          const path=require('node:path');
+          const out=path.join(process.env.GITHUB_WORKSPACE,'previews');
+          const url='https://snowmanwa.github.io/xiamen-paper-map/';
+          (async()=>{
+            const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+            const evidence=[];
+            async function ready(page){
+              await page.waitForSelector('#map',{state:'visible',timeout:60000});
+              await page.waitForFunction(()=>{
+                const s=document.querySelector('#start'),m=document.querySelector('#map'),mode=document.querySelector('#mode');
+                return m&&mode&&(!s||s.hidden||getComputedStyle(s).display==='none')&&document.title.includes('厦门纸艺地图')
+              },{timeout:60000});
+              await page.waitForTimeout(1400);
+            }
+            async function snap(page,name,scope){
+              const info=await page.evaluate(()=>{
+                const map=document.querySelector('#map');
+                return {url:location.href,title:document.title,viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,
+                  bodyClass:document.body.className,map:[map?.width,map?.height],modeButton:document.querySelector('#mode')?.innerText,
+                  visiblePanel:!document.querySelector('aside')?.hidden,mapTag:map?.tagName};
+              });
+              await page.screenshot({path:path.join(out,name),type:'jpeg',quality:88,animations:'disabled',caret:'hide'});
+              evidence.push({...info,name,scope});
+            }
+            try{
+              const ctx=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,locale:'zh-CN',colorScheme:'light'});
+              const page=await ctx.newPage();
+              page.on('pageerror',e=>console.log('PAGEERROR',e.message));
+              const response=await page.goto(url+'#mode=day',{waitUntil:'domcontentloaded',timeout:60000});
+              if(!response||!response.ok())throw Error('Live demo is not available');
+              await ready(page);
+              await page.mouse.move(1425,100);
+              await snap(page,'day.jpg','Desktop day view, real live page');
+              await page.locator('#mode').click();
+              await page.waitForFunction(()=>location.hash.includes('mode=night')&&document.body.classList.contains('dark'),{timeout:30000});
+              await page.mouse.move(1425,100);
+              await page.waitForTimeout(1200);
+              await snap(page,'night.jpg','Desktop night view, real mode toggle');
+              await ctx.close();
+              const mobile=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,locale:'zh-CN',isMobile:true,hasTouch:true,colorScheme:'light'});
+              const m=await mobile.newPage();
+              m.on('pageerror',e=>console.log('MOBILE PAGEERROR',e.message));
+              const r=await m.goto(url+'#mode=day',{waitUntil:'domcontentloaded',timeout:60000});
+              if(!r||!r.ok())throw Error('Live mobile demo unavailable');
+              await ready(m);
+              await snap(m,'mobile.jpg','390 x 844 responsive mobile viewport, dpr=1');
+              // A real additional detail view, useful if evaluating a different README crop.
+              await m.goto(url+'#poi=11&mode=day',{waitUntil:'domcontentloaded',timeout:60000});
+              await ready(m);
+              await m.waitForFunction(()=>{const panel=document.querySelector('aside');return panel&&!panel.hidden&&getComputedStyle(panel).display!=='none'},{timeout:30000});
+              await snap(m,'mobile-detail.jpg','390 x 844 responsive route detail');
+              await mobile.close();
+              await fs.writeFile(path.join(out,'capture.json'),JSON.stringify(evidence,null,2));
+              console.log(JSON.stringify(evidence,null,2));
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node capture.cjs
+          file "$GITHUB_WORKSPACE"/previews/*.jpg
+      - name: Store only screenshot Git blobs and print verifiable identifiers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64,hashlib,json,os,pathlib as P,subprocess
+          root=P.Path(os.environ['GITHUB_WORKSPACE'])/'previews'
+          evidence=json.loads((root/'capture.json').read_text())
+          result=[]
+          for e in evidence:
+              p=root/e['name']; raw=p.read_bytes()
+              assert raw[:2]==b'\xff\xd8' and raw[-2:]==b'\xff\xd9' and 10000<len(raw)<1000000
+              expected=hashlib.sha1(f'blob {len(raw)}\0'.encode()+raw).hexdigest()
+              api=subprocess.run(['gh','api','--method','POST','repos/'+os.environ['GITHUB_REPOSITORY']+'/git/blobs','--input','-'],input=json.dumps({'content':base64.b64encode(raw).decode(),'encoding':'base64'}),text=True,capture_output=True,check=True)
+              blob=json.loads(api.stdout)['sha'];assert blob==expected
+              result.append(dict(e,blob=blob,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest()))
+          (root/'blob-report.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\n')
+          print(json.dumps(result,indent=2,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: xiamen-map-actual-previews
+          path: previews/
+          if-no-files-found: warn
